@@ -1,0 +1,73 @@
+-- GUI para cambiar cursor en Prison Life
+-- Presiona la tecla "T" para abrir y cerrar la GUI
+-- Para cambiar la function-key ir a la parte del script "Toggle GUI" y cambiar la tecla T a una de preferencia
+
+-- Inserta tu IMAGE ID aquí abajo para un cursor a elección
+
+local cursors = {
+    "rbxassetid://12045455478",
+    "rbxassetid://12230011198",
+    "rbxassetid://426730675",
+    "rbxassetid://251497633",
+    "rbxassetid://1761683895",
+    "rbxassetid://2992086917",
+    "rbxassetid://5355743699",
+    "rbxassetid://9325119393"
+}
+
+-- Services
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local currentCursor = ""
+
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+ScreenGui.Name = "CursorChanger"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Enabled = false -- empieza cerrada
+
+local mainFrame = Instance.new("Frame", ScreenGui)
+mainFrame.Size = UDim2.new(0, 500, 0, 200)
+mainFrame.Position = UDim2.new(0.5, -250, 0.7, -100)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+mainFrame.BackgroundTransparency = 0.2
+mainFrame.BorderSizePixel = 0
+
+local scroll = Instance.new("ScrollingFrame", mainFrame)
+scroll.Size = UDim2.new(1, 0, 1, 0)
+scroll.CanvasSize = UDim2.new(0, #cursors * 110, 0, 0)
+scroll.ScrollBarThickness = 6
+scroll.BackgroundTransparency = 1
+
+local layout = Instance.new("UIListLayout", scroll)
+layout.FillDirection = Enum.FillDirection.Horizontal
+layout.Padding = UDim.new(0, 10)
+
+local function setCursor(imageId)
+	currentCursor = imageId
+	UserInputService.MouseIcon = currentCursor
+end
+
+for _, id in pairs(cursors) do
+    local button = Instance.new("ImageButton", scroll)
+    button.Size = UDim2.new(0, 100, 0, 100)
+    button.Image = id
+    button.BackgroundTransparency = 1
+    button.MouseButton1Click:Connect(function()
+        setCursor(id)
+    end)
+end
+
+-- Toggle GUI
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if not gameProcessed and input.KeyCode == Enum.KeyCode.T then
+        ScreenGui.Enabled = not ScreenGui.Enabled
+    end
+end)
+
+RunService.RenderStepped:Connect(function()
+    if currentCursor ~= "" then
+        UserInputService.MouseIconEnabled = true
+        UserInputService.MouseIcon = currentCursor
+    end
+end)
